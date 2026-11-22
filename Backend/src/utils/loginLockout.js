@@ -14,9 +14,8 @@ module.exports = {
     para arredondar para cima (assim, se faltam 12,3 segundos, exibe 13s em vez de 0s ou fração).
   */
   return diffMs > 0 ? Math.ceil(diffMs / 1000) : 0;
-}}
-
-module.exports = { 
+  },
+  
   calculateLockUntil: function(failedAttempts) {
   if (failedAttempts < MAX_ATTEMPTS_BEFORE_LOCK) {
     return null;

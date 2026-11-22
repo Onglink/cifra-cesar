@@ -2,7 +2,7 @@ const { Router } = require('express');
 const authController = require('../controllers/authController');
 const cipherController = require('../controllers/cipherController');
 const authMiddleware = require('../middlewares/authMiddleware');
-const { loginRateLimiter } = require('../middlewares/rateLimiter');
+const loginRateLimiter = require('../middlewares/rateLimiter');
 
 const router = Router();
 

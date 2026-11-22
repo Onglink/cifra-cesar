@@ -22,7 +22,7 @@ api.interceptors.request.use(async (config) => {
 });
 
 // Interceptor para limpar o token JWT ao expirar e redirecionar o usuário para a página de login
-api.interceptors.response,use(  
+api.interceptors.response.use(  
   (response) => response,
     async (error) => {
       const status = error?.response?.status;

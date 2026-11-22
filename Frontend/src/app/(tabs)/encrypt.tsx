@@ -6,8 +6,7 @@ import {
   TouchableOpacity, 
   View, 
   ScrollView, 
-  Alert, 
-  Clipboard 
+  Alert
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { api } from '../../services/api';
@@ -27,6 +26,7 @@ export default function EncryptScreen() {
 
     if (!trimmedMessage || shift.trim() === '') {
       Alert.alert('Atenção', 'Preencha a mensagem e o valor do passo.');
+      return;
     }
 
     if (!Number.isInteger(parsedShift)) {

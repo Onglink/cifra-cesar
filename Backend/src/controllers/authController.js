@@ -7,7 +7,7 @@ const {
 } = require ('../utils/loginLockout');
 
 // Chave secreta do JWT (em produção, utilize variáveis de ambiente em process.env.JWT_SECRET)
-const JWT_SECRET = process.env.JWT_SECRET || 'segredo_jwt_padrao_fatec';
+const JWT_SECRET = process.env.JWT_SECRET || 'segredo_jwt_padrao';
 
 // Função auxiliar para gerar o token JWT
 function generateToken(params = {}) {
