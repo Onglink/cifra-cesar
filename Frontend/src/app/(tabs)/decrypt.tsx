@@ -38,8 +38,21 @@ export default function DecryptScreen() {
       setDecryptedMessage(response.data.decryptedMessage);
 
     } catch (error: any) {
-      // O backend deve retornar erro se o hash já foi usado (coluna 'usado' = true) ou for inválido[cite: 1, 2]
-      Alert.alert('Erro na Descriptografia', 'Hash inválido ou já utilizado anteriormente.');
+      const status = error?.response?.status;
+      const backendMessage =
+      error?.response?.data?.error || error?.response?.data?.message;
+
+      if (status === 400 || status === 404 || status === 409) {
+        Alert.alert(
+          'Não foi possível descriptografar',
+          backendMessage || 'Verifique a chave ou se ela já foi utilizada.'
+        );
+      } else {
+        Alert.alert(
+          'Erro',
+          backendMessage || 'Ocorreu um problema ao comunicar com o servidor.'
+        );
+      }
     } finally {
       setLoading(false);
     }

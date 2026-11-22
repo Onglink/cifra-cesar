@@ -81,6 +81,21 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="history"
+        options={{
+          title: 'Histórico',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="time-outline" size={size} color={color} />
+          ),
+          // Botão de Sair também visível na aba de histórico
+          headerRight: () => (
+            <TouchableOpacity onPress={handleLogout} style={{ marginRight: 16 }}>
+              <Ionicons name="log-out-outline" size={24.5} color="#F75A68" />
+            </TouchableOpacity>
+          ),
+        }}
+      />
     </Tabs>
   );
 }

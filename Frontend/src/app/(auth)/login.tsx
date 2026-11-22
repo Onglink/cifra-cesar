@@ -36,8 +36,13 @@ async function handleLogin() {
 
       // 4. Redireciona para as abas de criptografia
       router.replace('/(tabs)/encrypt');
-    } catch (error) {
-      Alert.alert('Erro no Login', 'Credenciais inválidas ou erro no servidor.');
+    } catch (error: any) {
+      const backendMessage = 
+        error.response?.data?.error || error?.response?.data?.message; // prioriza a mensagem de erro do backend, se disponível
+
+      Alert.alert(
+        'Erro no Login',
+        backendMessage || 'Credenciais inválidas ou erro no servidor.');
     } finally {
       setLoading(false);
     }

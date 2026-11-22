@@ -1,6 +1,10 @@
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const {
+  getRemainingLockSeconds,
+  calculateLockUntil,
+} = require ('../utils/loginLockout');
 
 // Chave secreta do JWT (em produção, utilize variáveis de ambiente em process.env.JWT_SECRET)
 const JWT_SECRET = process.env.JWT_SECRET || 'segredo_jwt_padrao_fatec';
@@ -61,18 +65,56 @@ exports.login = async (req, res) => {
     const user = await User.findOne({
       $or: [{ email: email }, { username: email }]
     }).select('+password');
-    
+
     if (!user) {
       return res.status(401).json({ error: 'Credenciais inválidas.' });
     }
 
+    // -------------- Lockout Progressivo ----------------//
+
+    const remainingSeconds = getRemainingLockSeconds(user);
+
+    if (remainingSeconds > 0) {
+      return res.status(429).json({
+        error: `Conta temporariamente bloqueada. Tente novamente em ${remainingSeconds}s.`,
+        retryAfterSeconds: remainingSeconds,
+      });
+    }
+
+    // Se o bloqueio anterior já expirou, reinicia a contagem antes de avaliar a nova tentativa
+    if (user.lockUntil && remainingSeconds === 0) {
+      user.failedLoginAttempts = 0;
+      user.lockUntil = null;
+    }
+
     // Valida a senha informada com o hash salvo no banco
-    const passwordMatch = await bcrypt.compare(password, user.password);
-    if (!passwordMatch) {
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      user.failedLoginAttempts += 1;
+      user.lockUntil = calculateLockUntil(user.failedLoginAttempts);
+      await user.save();
+
+      const updatedLockSeconds = getRemainingLockSeconds(user);
+      if (updatedLockSeconds > 0) {
+        return res.status(429).json({
+          error: `Muitas tentativas inválidas. Conta bloqueada por ${updatedLockSeconds}s.`,
+          retryAfterSeconds: updatedLockSeconds,
+        });
+      }
+
       return res.status(401).json({ error: 'Credenciais inválidas.' });
     }
 
-    user.password = undefined;
+    // Login bem-sucedido: limpa qualquer histórico de falhas
+    user.failedLoginAttempts = 0;
+    user.lockUntil = null;
+    await user.save();
+
+    // -----------------------------------------------//
+
+    
+    user.password = undefined; // Oculta a senha na resposta
 
     // Gera o token JWT para autenticar nas rotas protegidas
     const token = generateToken({ id: user._id });
@@ -83,6 +125,8 @@ exports.login = async (req, res) => {
       token,
     });
   } catch (error) {
-    return res.status(500).json({ error: 'Erro interno no servidor ao realizar login.' });
+    return res
+      .status(500)
+      .json({ error: 'Erro interno no servidor ao realizar login.' });
   }
 };
