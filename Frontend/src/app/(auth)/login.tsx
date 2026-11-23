@@ -7,7 +7,8 @@ import {
   View, 
   KeyboardAvoidingView, 
   Platform, 
-  Alert 
+  Alert,
+  Image
 } from 'react-native';
 import { Link, router } from 'expo-router';
 import { api } from '../../services/api';
@@ -54,6 +55,11 @@ async function handleLogin() {
       style={styles.container}
     >
       <View style={styles.formContainer}>
+        <Image
+          source={require('../../../assets/images/cesar.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
         <Text style={styles.title}>Cifra de César</Text>
         <Text style={styles.subtitle}>Faça login para continuar</Text>
 
@@ -104,6 +110,12 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 400,
     alignSelf: 'center',
+  },
+  logo: {
+    width: 130,
+    height: 130,
+    alignSelf: 'center',
+    marginBottom: 16,
   },
   title: {
     fontSize: 32,
